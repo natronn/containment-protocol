@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="cs">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ORBITÁLNÍ DISPEČINK // CONTAINMENT PROTOCOL</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <div id="app">
+      <!-- 3D Viewport -->
+      <div id="canvas-container"></div>
+
+      <!-- Subtle Orbital Frame -->
+      <div class="orbital-overlay-frame">
+        <div class="coord-edge coord-left" id="coord-lat">50.0855°N</div>
+        <div class="coord-edge coord-right" id="coord-lon">14.4165°E</div>
+      </div>
+
+      <!-- Floating 3D Building Garrison Price Tags -->
+      <div id="price-tags-layer"></div>
+
+      <!-- Cursor Context Pill -->
+      <div id="cursor-pill" class="cursor-pill hidden">PK: zrušit</div>
+
+      <!-- TOP LEFT: ORBITÁLNÍ DISPEČINK // PRAHA -->
+      <div id="orbital-brand" class="orb-panel hidden">
+        <div class="orb-title">
+          ORBITÁLNÍ DISPEČINK <span class="orb-sep">//</span> <span id="orb-city-name">PRAHA</span>
+        </div>
+        <div class="orb-subrow">
+          <div class="orb-live-pill">
+            <span class="live-dot" id="live-dot"></span>
+            <span id="orb-stat-label">ORBIT STAT: LIVE</span>
+          </div>
+          <div class="orb-speed" id="speed-group">
+            <button class="spd-btn" data-speed="0">[||]</button>
+            <button class="spd-btn active" data-speed="1">[1×]</button>
+            <button class="spd-btn" data-speed="2">[2×]</button>
+            <button class="spd-btn" data-speed="3">[3×]</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- TOP CENTER: Compass + Vision Mode Switcher -->
+      <div id="vision-bar" class="hidden">
+        <div class="compass-ruler">
+          <span>210</span><span>240</span><span>270</span><span>|</span><span>300</span><span>330</span><span>000</span>
+        </div>
+        <div class="vision-switcher">
+          <button class="vis-btn" data-mode="standard">STANDARD</button>
+          <button class="vis-btn active" data-mode="thermal">TERMOVIZE •</button>
+          <button class="vis-btn" data-mode="density">HUSTOTA</button>
+        </div>
+        <div class="mission-strip" id="mission-strip">
+          SEKTOR 1/6 &nbsp;•&nbsp; EVAKUOVÁNO: 0 % (CÍL 12 %) &nbsp;•&nbsp; ZÓNY 3/4
+        </div>
+      </div>
+
+      <!-- TOP RIGHT: Telemetry Box -->
+      <div id="telemetry-box" class="orb-panel hidden">
+        <div class="tel-row">
+          <span class="tel-lbl c-civ">CIVILISTÉ</span>
+          <span class="tel-val c-civ" id="tel-civ">0</span>
+        </div>
+        <div class="tel-row">
+          <span class="tel-lbl c-inf">NAKAŽENÍ</span>
+          <span class="tel-val c-inf" id="tel-inf">0</span>
+        </div>
+        <div class="tel-row">
+          <span class="tel-lbl c-evac">EVAKUOVÁNO</span>
+          <span class="tel-val c-evac" id="tel-evac">0</span>
+        </div>
+        <div class="tel-divider"></div>
+        <div class="tel-row">
+          <span class="tel-lbl c-bud">ROZPOČET</span>
+          <span class="tel-val c-bud" id="tel-budget">$720</span>
+        </div>
+        <div class="tel-actions">
+          <button id="btn-loadout" class="orb-mini-btn">VÝBAVA (Tab)</button>
+          <button id="btn-menu" class="orb-mini-btn">MĚSTO</button>
+        </div>
+      </div>
+
+      <!-- UNIT / GARRISON AMMO & COMBAT INSPECTOR (Right below telemetry, ZAR style!) -->
+      <div id="unit-inspector" class="orb-panel hidden">
+        <div class="ui-head">
+          <span id="ui-name">Garrison</span>
+          <span id="ui-tag" class="c-evac">AKTIVNÍ</span>
+        </div>
+        <div class="ui-sec">BOJOVÉ PARAMETRY</div>
+        <div class="ui-row"><span>Poškození</span><span id="ui-dmg">22</span></div>
+        <div class="ui-row"><span>Kadence</span><span id="ui-rate">3.6/s</span></div>
+        <div class="ui-row"><span>Dostřel</span><span id="ui-range">92 m</span></div>
+        <div class="ui-sec">MUNICE</div>
+        <div class="ui-row"><span>Zásobník</span><span id="ui-ammo">180/180</span></div>
+        <div class="ui-row"><span>Zbývá přebití</span><span id="ui-reloads" class="c-civ">∞ (Safe zóna)</span></div>
+        <div class="ui-sec">STAV</div>
+        <div class="ui-row"><span>Výdrž</span><span id="ui-hp">640/640</span></div>
+        <div class="ui-row"><span>Zneškodněno</span><span id="ui-kills" class="c-bud">0</span></div>
+        <div id="ui-move-hint" class="ui-hint hidden">Pravý klik na mapu = přesun jednotky</div>
+      </div>
+
+      <!-- RIGHT SIDE: SAT-LINK Thermal Scale -->
+      <div id="sat-scale" class="hidden">
+        <div class="sat-meta">
+          <div>SAT-LINK: <span class="c-civ">LIVE</span></div>
+          <div>ALT 428 KM</div>
+        </div>
+        <div class="thermal-bar-wrap">
+          <span class="t-lbl">41°C</span>
+          <div class="thermal-gradient"></div>
+          <span class="t-lbl">32°C</span>
+        </div>
+        <div class="sat-meta">
+          <div id="sat-zoom">ZOOM 1.8×</div>
+          <div id="sat-level">SEKTOR 1/6</div>
+        </div>
+      </div>
+
+      <!-- BOTTOM LEFT: ZÁZNAM KOMUNIKACE -->
+      <div id="comm-log" class="orb-panel hidden">
+        <div class="comm-header">ZÁZNAM KOMUNIKACE</div>
+        <div class="comm-entries" id="comm-entries"></div>
+      </div>
+
+      <!-- BOTTOM CENTER: Prompt + Square Tactical Tool Dock -->
+      <div id="bottom-dock" class="hidden">
+        <div id="action-prompt" class="action-prompt hidden">KLIKNI NA 3D BUDOVU PRO OBSADU (GARRISON)</div>
+        <div id="tool-bar" class="tool-bar"></div>
+      </div>
+
+      <!-- BOTTOM RIGHT: [ SPUSTIT NÁKAZU ] + [ RESET SIMULACE ] -->
+      <div id="bottom-right-actions" class="hidden">
+        <button id="btn-start-outbreak" class="orb-action-btn btn-danger">[ SPUSTIT NÁKAZU ]</button>
+        <button id="btn-reset-sim" class="orb-action-btn">[ RESET SIMULACE ]</button>
+      </div>
+
+      <!-- LOADOUT (Tab) Modal with Passive Upgrades & RESPEC -->
+      <div id="loadout-overlay" class="modal-overlay hidden">
+        <div class="orb-modal">
+          <div class="modal-head">
+            <span>TAKTICKÁ VÝBAVA &amp; UPGRADY // LOADOUT</span>
+            <span id="loadout-sp" class="c-bud">BODY DOVEDNOSTÍ: 2</span>
+          </div>
+          <p class="modal-sub">
+            Odemkni novou techniku nebo vylepši pasivní parametry. Body můžeš kdykoli bezplatně přerozdělit (Respec).
+          </p>
+          <div class="lo-section-lbl">ODEMKNUTELNÁ TECHNIKA &amp; PODPORA</div>
+          <div id="loadout-grid" class="loadout-grid"></div>
+          <div class="lo-section-lbl">PASIVNÍ VYLEPŠENÍ (1 BOD / ÚROVEŇ)</div>
+          <div id="upgrades-grid" class="loadout-grid"></div>
+          <div class="modal-foot">
+            <button id="btn-respec" class="orb-action-btn">[ PŘEROZDĚLIT BODY (RESPEC) ]</button>
+            <button id="btn-close-loadout" class="orb-action-btn btn-cyan">[ ZAVŘÍT (Tab) ]</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Main Menu / City Selector -->
+      <div id="menu-overlay" class="modal-overlay">
+        <div class="orb-modal menu-modal">
+          <div class="menu-kicker">ORBITÁLNÍ DISPEČINK • REÁLNÁ 3D VEKTOROVÁ MĚSTA</div>
+          <h1 class="menu-title">CONTAINMENT <span>PROTOCOL</span></h1>
+          <p class="modal-sub">
+            Reálné nepravidelné bloky měst, řeky s ostrovy a mosty. Obsazuj 3D budovy (Garrison),
+            kresli evakuační koridory, vysílače a azurové zdi, povolej domobranu (Call to Arms) a nasaď říční dělový člun na Vltavu.
+          </p>
+
+          <div class="search-row">
+            <input
+              type="text"
+              id="city-search-input"
+              placeholder="Vyhledej libovolné město (např. Ostrava, Vídeň, Berlín)..."
+              autocomplete="off"
+            />
+            <button id="btn-city-search" class="orb-action-btn">[ NAČÍST Z OSM ]</button>
+          </div>
+
+          <div class="city-grid" id="city-preset-grid"></div>
+        </div>
+      </div>
+
+      <!-- Loading Overlay -->
+      <div id="loading-overlay" class="modal-overlay hidden">
+        <div class="orb-modal loading-modal">
+          <div id="loading-title">NAVAZUJI SAT-LINK...</div>
+          <div id="loading-sub" class="modal-sub">Stahuji vektorovou 3D geometrii města</div>
+        </div>
+      </div>
+
+      <!-- Level Complete / Defeat Modal -->
+      <div id="gameover-overlay" class="modal-overlay hidden">
+        <div class="orb-modal gameover-modal">
+          <h2 id="go-title">SEKTOR ZAJIŠTĚN</h2>
+          <p id="go-subtitle" class="modal-sub"></p>
+          <div class="go-actions">
+            <button id="btn-next-level" class="orb-action-btn btn-cyan">[ DALŠÍ SEKTOR (+1 BOD) ]</button>
+            <button id="btn-retry-level" class="orb-action-btn">[ OPAKOVAT ]</button>
+            <button id="btn-new-city" class="orb-action-btn">[ JINÉ MĚSTO ]</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
